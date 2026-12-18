@@ -22,7 +22,7 @@ document.getElementById("playlist-form").addEventListener("submit", async (e) =>
   `;
 
   try {
-    const response = await fetch("http://localhost:3001/generate-playlist", {
+    const response = await fetch("https://vibesmith-backend-07uf.onrender.com/generate-playlist", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
