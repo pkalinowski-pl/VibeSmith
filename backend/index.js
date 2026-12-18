@@ -6,18 +6,17 @@ require('dotenv').config();
 
 const app = express();
 const port = process.env.PORT || 3001;
+const allowedOrigins = [
+  'https://vibesmith.netlify.app',
+  'http://127.0.0.1:5500',
+  'http://localhost:5500'
+];
 
-app.use(cors());
-
-app.use((req, res, next) => {
-  res.header("Access-Control-Allow-Origin", "https://vibesmith.netlify.app");
-  res.header("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
-  res.header("Access-Control-Allow-Headers", "Content-Type");
-  if (req.method === 'OPTIONS') {
-    return res.sendStatus(200);
-  }
-  next();
-});
+app.use(cors({
+  origin: allowedOrigins,
+  methods: ['GET', 'POST', 'OPTIONS'],
+  allowedHeaders: ['Content-Type']
+}));
 
 app.use(bodyParser.json());
 
