@@ -21,7 +21,7 @@ app.use((req, res, next) => {
 
 app.use(bodyParser.json());
 
-const OPENAI_API_KEY = process.env.OPENAI_API_KEY;
+const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 const SPOTIFY_CLIENT_ID = process.env.SPOTIFY_CLIENT_ID;
 const SPOTIFY_CLIENT_SECRET = process.env.SPOTIFY_CLIENT_SECRET;
 let spotifyAccessToken = '';
@@ -51,18 +51,22 @@ app.post('/generate-playlist', async (req, res) => {
   const prompt = `Suggest 10 songs (artist and title) that fit this mood: ${mood}, activity: ${activity}, era: ${era}${genreText ? `, and ${genreText}` : ''}.`;
 
   try {
-    const gptResponse = await axios.post('https://api.openai.com/v1/chat/completions', {
-      model: 'gpt-3.5-turbo',
-      messages: [{ role: 'user', content: prompt }],
-      max_tokens: 300,
-    }, {
-      headers: {
-        'Authorization': `Bearer ${OPENAI_API_KEY}`,
-        'Content-Type': 'application/json'
+    const geminiResponse = await axios.post(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${GEMINI_API_KEY}`,
+      {
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: {
+          maxOutputTokens: 300
+        }
+      },
+      {
+        headers: {
+          'Content-Type': 'application/json'
+        }
       }
-    });
+    );
 
-    const gptText = gptResponse.data.choices[0].message.content;
+    const gptText = geminiResponse.data.candidates[0].content.parts[0].text;
     const lines = gptText.split('\n').filter(line => line.trim());
     const songList = lines.map(line => {
       const match = line.match(/\d+\.\s*(.+?)\s*[-–]\s*(.+)/);
